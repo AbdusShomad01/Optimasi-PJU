@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Optimasi PJU — Genetic Algorithm Engine</title>
+    <meta name="description" content="Sistem optimasi penempatan Penerangan Jalan Umum (PJU) menggunakan Algoritma Genetika berbasis peta interaktif.">
+
+    <link rel="icon" type="image/png" href="img/favicon.png" />
+
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Material Symbols (Free Icons) -->
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <!-- Custom Styles -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- ========== SPLASH SCREEN ========== -->
+    <div id="splash-screen">
+        <div class="splash-content">
+            <img src="img/favicon.png" alt="Logo Optimasi PJU" class="splash-logo">
+            <div class="splash-title">OPTIMASI PJU</div>
+            <div class="splash-subtitle">Memuat Sistem Algoritma Genetika...</div>
+            <div class="splash-progress-track">
+                <div class="splash-progress-fill"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== MAIN DASHBOARD ========== -->
+    <main class="dashboard" id="app">
+
+        <!-- ===== SIDEBAR ===== -->
+        <aside class="sidebar glass-panel" id="sidebar">
+
+            <!-- Header -->
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <img src="img/favicon.png" alt="Logo" class="sidebar-logo-img">
+                    <div>
+                        <h1 class="sidebar-brand">Optimasi PJU</h1>
+                        <p class="sidebar-tagline">GENETIC ALGORITHM ENGINE</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Scrollable Body -->
+            <div class="sidebar-body custom-scrollbar">
+
+                <!-- Route Inputs -->
+                <div class="route-inputs">
+                    <div class="input-group">
+                        <label class="input-label">Titik A (Start)</label>
+                        <div class="input-wrapper">
+                            <input type="text" id="coordA" class="glass-input" readonly placeholder="Klik peta untuk pilih titik awal">
+                            <span class="material-symbols-outlined input-icon">location_on</span>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label">Titik B (End)</label>
+                        <div class="input-wrapper">
+                            <input type="text" id="coordB" class="glass-input" readonly placeholder="Klik peta untuk pilih titik akhir">
+                            <span class="material-symbols-outlined input-icon">location_on</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Route Distance Card -->
+                <div class="distance-card glass-panel hidden" id="infoRute">
+                    <div class="distance-card-icon-wrap">
+                        <span class="material-symbols-outlined distance-card-icon">map</span>
+                    </div>
+                    <div class="distance-card-body">
+                        <span class="distance-card-label">Route Distance</span>
+                        <span class="distance-card-value"><span id="jarakTeks">0</span> <span class="distance-card-unit">meter</span></span>
+                        <div class="distance-bar-track">
+                            <div class="distance-bar-fill" id="distanceBarFill"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="action-buttons">
+                    <button id="btnProses" class="btn-primary" disabled>
+                        Start Optimization
+                        <span class="material-symbols-outlined btn-mat-icon">bolt</span>
+                    </button>
+                    <button id="btnReset" class="btn-secondary">
+                        Reset Peta
+                        <span class="material-symbols-outlined btn-mat-icon">refresh</span>
+                    </button>
+                </div>
+
+                <!-- Optimization Results -->
+                <div class="results-section hidden" id="hasilPanel">
+                    <h3 class="results-title">Optimization Results</h3>
+                    <div class="results-grid">
+                        <!-- Total Lamps -->
+                        <div class="result-card glass-panel">
+                            <div class="result-card-content">
+                                <span class="result-card-label">Total Lamps</span>
+                                <span class="result-card-value" id="hasilJumlahLampu">0</span>
+                            </div>
+                            <div class="result-card-bars">
+                                <div class="mini-bar" style="height: 30%"></div>
+                                <div class="mini-bar accent" style="height: 60%"></div>
+                                <div class="mini-bar" style="height: 40%"></div>
+                                <div class="mini-bar accent" style="height: 80%"></div>
+                            </div>
+                        </div>
+                        <!-- Average Distance -->
+                        <div class="result-card glass-panel">
+                            <div class="result-card-content">
+                                <span class="result-card-label">Avg Distance (m)</span>
+                                <span class="result-card-value muted" id="hasilJarakRata">0</span>
+                            </div>
+                            <div class="result-card-bars">
+                                <div class="mini-bar" style="height: 80%"></div>
+                                <div class="mini-bar" style="height: 60%"></div>
+                                <div class="mini-bar accent" style="height: 90%"></div>
+                                <div class="mini-bar" style="height: 40%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer System Info -->
+            <div class="sidebar-footer">
+                <p>Status Sistem: <span class="text-accent">Algoritma Genetika Aktif</span></p>
+                <p>Routing: <span class="text-light">OSRM Engine</span></p>
+                <p>Constraint: <span class="text-light">Min 30m - Max 40m</span></p>
+                <p>Populasi: <span class="text-light">60</span> | Generasi: <span class="text-light">300</span></p>
+            </div>
+        </aside>
+
+        <!-- ===== MAP SECTION ===== -->
+        <section class="map-section glass-panel">
+
+            <!-- Loading Overlay -->
+            <div id="loading" class="loading-overlay">
+                <div class="loading-content">
+                    <div class="loading-spinner"></div>
+                    <div class="loading-label">Mencari Rute...</div>
+                </div>
+            </div>
+
+            <!-- Mobile Sidebar Toggle -->
+            <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle Sidebar">
+                <span class="material-symbols-outlined">menu</span>
+            </button>
+
+            <!-- Leaflet Map -->
+            <div id="map"></div>
+        </section>
+
+    </main>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <!-- Application Logic -->
+    <script src="script.js"></script>
+</body>
+</html>
